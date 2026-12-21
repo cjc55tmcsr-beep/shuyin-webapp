@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>書引 找書與練習</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -23,6 +23,8 @@ h1,h2,h3{font-family:"LXGW WenKai TC","Noto Sans TC",serif;line-height:1.25;text
 .ic{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<meta name="theme-color" content="#f4f6f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161d1a" media="(prefers-color-scheme: dark)">
 </head>
 <body>
 
@@ -48,11 +50,12 @@ nav button.on{background:var(--paper);color:var(--pri);box-shadow:var(--sh)}
 </style>
 <header>
   <div class="wrap top">
+    <button class="app-back" data-a="back" aria-label="返回上一頁" hidden></button>
     <button class="brand" data-a="home" aria-label="回首頁"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.3 9.2 4.3 12 6c2.8-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.2-1.2-8 .5-2.8-1.7-5.5-1.7-8-.5z" fill="#fff"/><path d="M12 6v13.5" stroke="#e47a3d" stroke-width="1.6"/></svg></span><span>書引</span></button>
-    <nav id="nav"></nav>
+    <p class="screen-title" id="screen-title" hidden></p>
   </div>
-  <div class="wrap flow" id="flow" aria-label="使用流程"></div>
 </header>
+<nav id="nav" aria-label="主要導覽"></nav>
 
 <style>
 main{padding:26px 0 90px}
@@ -242,10 +245,186 @@ body.cc #cdot,body.cc #cring{opacity:1}
 body.cc,body.cc *{cursor:none!important}
 body.cc input,body.cc textarea{cursor:text!important}
 </style>
-<div id="modal"><div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div id="modal"><div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="share-title" id="sheet" inert></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="cring" aria-hidden="true"></div><div id="cdot" aria-hidden="true"></div>
 
+<style>
+:root {
+  --bg: light-dark(#f4f6f1,#161d1a);
+  --paper: light-dark(#fff,#222c27);
+  --ink: light-dark(#182b23,#ecf5ec);
+  --mut: light-dark(#52645b,#aec4b6);
+  --line: light-dark(#dce5dc,#3a4b41);
+  --apr: light-dark(#6a9c83,#8ac8ab);
+  --pri: light-dark(#245f49,#a0d8bb);
+  --btn: light-dark(#245f49,#346950);
+  --soft: light-dark(#e0eee5,#2d4437);
+  --soft2: light-dark(#edf4ee,#27362e);
+  --sh: 0 3px 12px #152e2010;
+  --sh2: 0 8px 24px #152e2020;
+}
+body { background: light-dark(#e5ebe4,#101613); }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  width: min(100%, 640px);
+  margin-inline: auto;
+  background: var(--bg);
+  box-shadow: 0 0 50px #132b2020;
+  z-index: -1;
+}
+.wrap { max-width: 640px; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+h1, h2, h3, .qtext { font-family: "Noto Sans TC",system-ui,sans-serif; }
+header { background: transparent; border: 0; backdrop-filter: none; }
+.top { min-height: 62px; padding-top: env(safe-area-inset-top); background: var(--paper); border-bottom: 1px solid var(--line); gap: 8px; }
+.brand { min-height: 48px; font: 750 20px "Noto Sans TC",sans-serif; }
+.brand span { display: inline-flex; }
+.brand .logo { display: grid; width: 32px; height: 32px; background: var(--btn); box-shadow: none; }
+.app-back { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 14px; background: var(--soft2); color: var(--pri); }
+.app-back[hidden] { display: none; }
+.screen-title { margin: 0; font-weight: 750; overflow-wrap: anywhere; }
+main { padding: 16px 0 calc(106px + env(safe-area-inset-bottom)); }
+nav#nav {
+  position: fixed;
+  inset: auto 0 0;
+  margin-inline: auto;
+  width: min(100%, 640px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 5px 12px calc(6px + env(safe-area-inset-bottom));
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: 0 -5px 22px #142c2014;
+}
+nav#nav button { position: relative; justify-content: center; flex-direction: column; gap: 3px; min-height: 57px; border-radius: 15px; padding: 4px; font-size: .75rem; }
+nav#nav button.on { background: var(--soft); box-shadow: none; font-weight: 750; }
+nav#nav .tx { display: block; }
+nav#nav .badge { position: absolute; inset: 1px auto auto calc(50% + 12px); }
+.hero { grid-template-columns: minmax(0,1fr); padding: 22px 17px 17px; gap: 0; border-radius: 24px; margin-bottom: 24px; background: var(--soft); isolation: isolate; }
+.hero h1 { font-size: clamp(1.6rem, 5vw, 2rem); line-height: 1.35; max-width: 76%; }
+.hero p { max-width: 76%; margin-bottom: 17px; font-size: .9rem; }
+.hero .art { position: absolute; z-index: -1; right: -34px; top: 8px; width: min(35%, 148px); opacity: .75; }
+.sbox { border-radius: 16px; box-shadow: none; }
+.sbox button { padding-inline: 12px; }
+.hot { flex-wrap: nowrap; overflow-x: auto; padding: 4px; margin-inline: -4px; }
+.hot button { flex: none; min-height: 44px; }
+.sec { flex-wrap: wrap; gap: 6px; }
+.sec h2 { font-size: 1.28rem; }
+.sec small { white-space: normal; font-size: .78rem; }
+.cats, .books, .modes { grid-template-columns: minmax(0,1fr); gap: 10px; }
+.cat { padding: 14px; display: grid; grid-template-columns: auto minmax(0,1fr); column-gap: 12px; }
+.cat::before { display: none; }
+.cat .em { grid-row: span 2; width: 46px; height: 46px; margin: 0; box-shadow: none; }
+.cat h3 { align-self: end; padding-right: 38px; font-size: 1.05rem; }
+.cat p { padding-right: 38px; font-size: .82rem; }
+.cat .more { top: 14px; right: 12px; box-shadow: none; background: var(--soft2); }
+.subs { grid-column: 1 / -1; margin-top: 4px; }
+.subs button, .chip, .crumb button, .btn, .dots button { min-height: 44px; }
+.bhead, .res, .mode.hl { background: var(--soft); }
+.bhead { grid-template-columns: auto minmax(0,1fr); align-items: start; gap: 14px; padding: 16px; }
+.cover.big { width: 80px; height: 108px; font-size: .78rem; padding: 12px 6px 8px 13px; }
+.bhead h1 { font-size: 1.27rem; }
+.bhead p { font-size: .9rem; }
+.bhead .acts { gap: 6px; }
+.bhead .acts .btn { padding-inline: 9px; font-size: .85rem; }
+.bk { padding: 12px; gap: 10px; }
+.bk h3 { font-size: 1rem; }
+.heart { width: 44px; height: 44px; right: 5px; top: 5px; }
+.tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); width: 100%; gap: 2px; }
+.tabs button { flex-direction: column; justify-content: center; gap: 3px; padding: 5px 2px; min-height: 53px; font-size: .78rem; white-space: normal; }
+.mode { min-height: 0; padding: 14px; }
+.mode span.mi { display: grid; }
+.row, .qcard { padding: 14px; }
+.row summary { min-height: 44px; }
+.qtext { font-size: 1.2rem; }
+.qnav > .btn { flex: 1 1 auto; }
+.dots button { width: 44px; }
+.res { grid-template-columns: minmax(0,1fr); justify-items: center; text-align: center; gap: 10px; }
+.res .meta, .res .acts { justify-content: center; }
+.btn.a, .bar i { background: var(--btn); }
+.btn.a, .btn.p, .chip.on { box-shadow: none; }
+.sheet { width: min(100%,640px); max-height: 90dvh; overflow: auto; padding: 12px 16px calc(20px + env(safe-area-inset-bottom)); }
+.sheet textarea { font-size: 1rem; }
+.toast { bottom: calc(76px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 24px); }
+.open .toast { bottom: calc(14px + env(safe-area-inset-bottom)); }
+@media (max-width: 360px) {
+  .bhead { grid-template-columns: minmax(0,1fr); }
+  .hero .art { display: none; }
+  .hero p, .hero h1 { max-width: none; }
+}
+:root {
+  --bg: light-dark(#eeefe7,#181b17);
+  --paper: light-dark(#fff,#252921);
+  --ink: light-dark(#181a16,#f2f3eb);
+  --mut: light-dark(#50544b,#b9c0b0);
+  --line: light-dark(#dbdfd1,#3b4335);
+  --pri: light-dark(#364332,#c2d3b3);
+  --btn: light-dark(#30392b,#3c5036);
+  --soft: light-dark(#dce2d2,#343d2e);
+  --soft2: light-dark(#e8ebe0,#2b3327);
+}
+body { background: light-dark(#dfe1d8,#11130f); }
+.top { background: var(--bg); border: 0; }
+.app-back, .brand .logo { border-radius: 50%; }
+.app-back { background: var(--paper); }
+nav#nav {
+  width: min(calc(100% - 32px), 352px);
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  padding: 5px;
+  gap: 4px;
+  border: 1px solid #484c40;
+  border-radius: 999px;
+  background: #191b17;
+  box-shadow: 0 8px 28px #181b1745;
+}
+nav#nav button { color: #eff2e9; min-height: 52px; border-radius: 999px; }
+nav#nav button.on { color: #fff; background: #596551; }
+.toast { bottom: calc(85px + env(safe-area-inset-bottom)); }
+.hero { background: none; box-shadow: none; padding: 12px 2px 0; }
+.hero h1 { font-size: clamp(1.75rem,5.5vw,2.35rem); letter-spacing: -.045em; }
+.hero .art { display: none; }
+.hero .sbox { max-width: none; }
+.sbox, .sbox button { border-radius: 999px; }
+.sbox button { background: #191b17; }
+.cat, .bk, .row, .qcard, .rv, .mode { border-radius: 22px; }
+.cat .em { background: var(--soft); color: var(--pri); }
+.sec small, .tag { border-color: transparent; }
+.bhead { grid-template-columns: minmax(0,1fr); padding: 7px; gap: 0; background: var(--paper); }
+.bhead::after { display: none; }
+.book-art {
+  display: grid;
+  place-items: center;
+  min-height: 208px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 55% 20%, #f2f0e5, transparent 68%),
+              linear-gradient(135deg, #b2bba5, #8b9982);
+}
+.book-art .cover.big {
+  width: 120px;
+  height: 158px;
+  padding: 20px 10px 12px 18px;
+  transform: rotate(-9deg);
+  font-size: 1rem;
+  box-shadow: inset 7px 0 #0002, 10px 16px 20px #25281f60;
+}
+.book-info { padding: 12px; }
+.book-info h1 { font-size: clamp(1.25rem,5vw,1.8rem); }
+.book-stats { margin-top: 10px; }
+.book-stats span { padding: 5px 9px; border-radius: 999px; background: var(--soft); color: var(--ink); }
+.book-info .acts { margin-top: 14px; }
+.btn, .chip { border-radius: 999px; }
+.reading { margin-top: 10px; }
+.reading p { margin: 8px 0 0; }
+.reading details { margin-top: 10px; border-top: 1px solid var(--line); }
+.reading summary { cursor: pointer; padding-block: 9px; color: var(--pri); font-weight: 700; }
+.reading .ans { margin-top: 8px; }
+
+</style>
 <script>
 {
 const CATS=[
@@ -431,7 +610,6 @@ const P={
 const ic=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const SUB={};CATS.forEach(c=>c.subs.forEach(s=>SUB[s.id]={...s,cat:c}));
 const BK={};BOOKS.forEach(b=>{BK[b.id]=b;b.cat=SUB[b.subs[0]].cat});
-const STEPS=[['分類','layers'],['細分書籍','list'],['書籍內容','book'],['練習測驗','pen'],['收藏','heart'],['分享','share']];
 const HOT=['比例原則','訴願','公文','折舊','VLOOKUP','CPR','節距','機率','since','て形'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -460,6 +638,8 @@ const ILL_HERO=`<svg class="art" viewBox="0 0 440 320" role="img" aria-label="�
 <path d="M370 50l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#e7b450"/><path d="M30 120l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#f19a5b" opacity=".8"/>
 </svg>`;
 
+const readings = [["比較同一行政目的下的不同手段，可以練習區分適當性、必要性與衡量性。", "圖書館希望改善噪音。將規則限於閱覽區，比禁止整棟館內交談更能對準問題。", "比較兩個都能降低噪音的手段時，先問哪一個問題？", "哪一個手段對使用者的限制較小，且仍能達成目的？"], ["讀案例時，標記作成者、相對人、具體事項和對外效果。", "同樣寫著「通知」，提醒申請人補件與駁回申請，對其權利義務的影響可能不同。", "判斷時應先看文件名稱，還是內容與效果？", "先看內容及法律效果。"], ["先辨識爭議的對象，再整理原處理結果、希望達成的結果與理由。", "假想題中，申請人認為審核用錯資料。可以先對照原通知列出的理由和手上的證明。", "申請人希望撤銷結論時，哪兩項資料最直接？", "原結論的具體理由，以及足以反駁該理由的資料。"], ["年齡是案例題的起點，接著還要看交易性質及是否有代理人參與。", "同一位未成年人買日常用品與簽長期分期契約，分析重點可能不同。", "只有年齡資訊時，還應查什麼？", "交易性質、相關同意或代理情形及適用規定。"], ["遇到時間題，畫出請求權可行使、各次往來和主張權利的時間線。", "把出貨日、約定付款日和催告日分開，避免把三個日期混成同一天。", "作答時為何要保留約定付款日？", "它有助於辨識何時可能開始請求付款。"], ["先把雙方說法寫成兩欄，找出對標的、價金及其他條件的共同理解。", "一方提議週五取貨，另一方回覆只能週六。應檢查交付日期在情境中是否屬於重要條件。", "遇到附條件的回覆，可以先做什麼？", "逐項和原提議對照，找出已一致與仍待確認的內容。"], ["將進位轉換想成依位值加權。", "10110₂ = 16 + 4 + 2 = 22₁₀。", "1110₂ 等於十進位多少？", "14。"], ["CPU 處理指令、RAM 暫存執行資料、SSD 保存檔案。", "同時開許多分頁時，要區分記憶體壓力與磁碟空間不足。", "一般關機後，RAM 或 SSD 哪個仍保有已存檔案？", "SSD。"], ["區分名稱解析、封包傳送和應用程式回應，有助於定位問題。", "瀏覽器先查詢網域的 IP，再和伺服器連線。兩個階段都可能出錯。", "DNS 的主要功能是什麼？", "查詢網域名稱對應的資源，例如 IP 位址。"], ["交易可能同時改變兩個科目，也可能只改變一側的組成。", "用現金 500 元購買文具存貨，現金減 500、存貨增 500。", "這筆交易使資產總額改變多少？", "0 元。"], ["借貸表示記帳方向。先判定科目類別，再判斷增加或減少。", "收到客戶付清欠款時，現金增加、應收帳款減少。", "應收帳款應記在借方還是貸方？", "貸方。"], ["直線法先算可折舊金額，再平均分配至估計耐用年限。", "成本 26,000 元，殘值 2,000 元，使用四年，每年折舊 6,000 元。", "完整使用兩年後，帳面金額是多少？", "14,000 元。"], ["先用孔、軸的極限尺寸求最大與最小間隙。", "孔徑 20.02–20.04 mm，軸徑 19.99–20.01 mm，最小間隙為 0.01 mm。", "最大間隙是多少？", "0.05 mm。"], ["節距描述相鄰牙的位置差。導程描述螺紋轉一圈的軸向位移。", "雙線螺紋節距 2 mm，轉一圈前進 4 mm。", "單線螺紋節距 2 mm 時，導程是多少？", "2 mm。"], ["外嚙合齒輪的齒數比可用來比較轉速，兩輪的旋轉方向相反。", "20 齒主動輪以 300 rpm 驅動 60 齒輪。", "從動輪轉速是多少？", "100 rpm。"], ["對數可以讀成「底數要乘方幾次才得到這個數」。", "log₂ 32 = 5，因為 2⁵ = 32。", "log₃ 81 等於多少？", "4。"], ["先檢查相鄰項的差或比，再選對應的數列模型。", "3、7、11、15 的公差為 4。", "這個數列的第十項是多少？", "39。"], ["先確認各基本結果是否等可能，再計算符合條件的結果數。", "擲公平六面骰，偶數結果是 2、4、6。", "擲出大於 4 的機率是多少？", "2/6 = 1/3。"], ["選時態前先找時間點，再看動作是否延續到現在。", "I have lived here since 2022. 表示在 2022 年開始住在這裡，現在仍住在這裡。", "把 since 2022 改成「三年」時要用哪個介系詞？", "for。"], ["時間介系詞可先按時間尺度判斷，再記常見固定搭配。", "at nine、on Monday、in July 分別表示鐘點、特定日和月份。", "空格應填什麼？The meeting is ___ Friday. ", "on。"], ["透過句中位置判定詞性，再選正確字尾。", "The staff responded promptly. 空格修飾 responded，所以用副詞 promptly。", "a ___ response 中應用 prompt 或 promptly？", "prompt，形容詞修飾 response。"], ["把常見搭配連同後方形式一起記憶。", "She avoided driving at night. avoid 後面可接 V-ing。", "We decided ___ early. 用 leave 的哪種形式？", "to leave。"], ["先在關係子句中找缺的是人、物，還是所有關係。", "The student whose bag is blue is my friend. whose 修飾 bag。", "The book ___ is on the desk is mine. 可填什麼？", "which 或 that。"], ["複製公式前，明確判斷欄與列中哪一個座標要鎖定。", "將 =$A1+B$2 向右移一欄、向下移一列，得到 =$A2+C$2。", "把 =$A$1 向下複製時，新公式是什麼？", "仍是 =$A$1。"], ["用小資料先驗算統計函數，特別注意空白、文字與零。", "輸入 2、4、空白、0。平均數為 2，因為空白略過但零會參與。", "若改成計算數值筆數，結果是多少？", "3。"], ["查詢前先找唯一鍵，再指定回傳欄位及找不到時的處理。", "若商品編號在第一欄，想取右側第三欄價格，可用精確比對查詢。", "VLOOKUP 精確比對時最後一個參數可填什麼？", "FALSE 或 0。"], ["案例閱讀時，先辨認受影響的是什麼權利，再比較限制目的與手段。", "公共場地對擴音設備設使用時段，可能同時牽涉活動表達與附近生活安寧。", "討論時除了列出目的，還要比較什麼？", "手段與目的的關聯，以及是否有更小限制的做法。"], ["整理國家機關的權限時，可分成提名、同意、任命等不同階段。", "看到某職位由甲提名、乙同意，可畫成流程理解各機關的角色。", "提名與任命為何要分開標示？", "兩者在程序中有不同作用。"], ["先判定題目描述的是制定一般規則，還是處理具體爭議。", "討論法案內容與審理兩方爭議，是兩種不同的職能。", "法院判決主要處理哪一類問題？", "具體案件中的爭議。"], ["主旨讓收文者快速知道事項及希望採取的行動。", "「檢送活動流程表，請轉知參加人員」同時交代附件與下一步。", "這句話中，收文者需要採取什麼行動？", "轉知參加人員。"], ["稱謂取決於收文對象、機關關係和全文語氣。", "寫作前逐一標示發文者和收文者，避免用錯對象稱呼。", "校對稱謂時應確認的兩項資訊是什麼？", "收文對象的正式稱呼，以及雙方機關關係。"], ["正式文書中的期望語應和實際需要的處理方式相符。", "僅通知活動時間與請對方審核提案，要求的處理不同。", "選期望語之前先確定什麼？", "對方只需知悉、要回覆，或需要採取其他行動。"], ["閱讀題幹時，先從燃燒物質與現場條件辨識分類。", "紙張與可燃性液體的燃燒情境，應分別依其物質類型判讀。", "分類題最重要的線索通常是什麼？", "燃燒物的性質與題幹描述的條件。"], ["本章用情境辨識的方式整理現場安全、通報與交接三個概念。", "演練時可用情境卡記錄地點、事件和需要告知的人。", "交接資訊怎麼整理較容易閱讀？", "以地點、已知情況和已採取的行動分項記錄。"], ["用風險辨識、改善措施和追蹤紀錄三欄整理職安案例。", "一條走道反覆堆放箱子，除了清走，也要找出箱子為何總回到原處。", "如何確認改善有效？", "在後續巡查中記錄問題是否復發及措施的使用情形。"], ["已知加速度恆定時，先定正方向，再代入有正負號的速度和加速度。", "初速 2 m/s，加速度 3 m/s²，經 4 秒後速度為 14 m/s。", "若初速為 0，且加速度 2 m/s²，三秒位移是多少？", "9 m。"], ["辨認物體後，只把作用在同一物體上的力放進受力圖。", "水平合力 12 N 作用於質量 3 kg 的物體。", "物體的加速度是多少？", "4 m/s²，方向同合力。"], ["計算定力做功，要取力在位移方向的分量。", "沿水平推 10 N，物體同方向移動 3 m，做功 30 J。", "若力與位移垂直，做功是多少？", "0 J。"], ["會議詞彙要放進真實句子一起學，尤其是名詞與動詞搭配。", "Please review the agenda before the meeting. 這裡的 agenda 是議程。", "會後要讀的正式紀錄通常叫什麼？", "minutes。"], ["把採購詞彙放進交易時間線，區分詢價、訂購、請款和付款。", "供應商寄出 invoice，向客戶請款。", "哪一個詞通常表示收款證明？", "receipt。"], ["先分清 transport、lodging、itinerary 分別指交通、住宿和行程。", "Your itinerary includes a connecting flight. 表示行程內有轉機航班。", "若要詢問住宿費，應留意哪個詞？", "lodging。"], ["辨認動詞類別後再套用て形，並把常見例外單獨記憶。", "読む→読んで，書く→書いて，行く→行って。", "「請讀」如何用「読む」寫？", "読んでください。"], ["助詞標示名詞和動詞的關係，先辨認為目的地或動作場所。", "図書館に行きます。図書館で勉強します。", "「在咖啡店喝咖啡」的場所後接什麼？", "で。"], ["把句型與溝通目的配對，如請求、許可或提議。", "ここで写真を撮ってもいいですか。是詢問是否可以在此拍照。", "請求對方等一下時，可以怎麼說？", "少し待ってください。"]];
+const chapterNotes = new Map(BOOKS.flatMap(book => book.ch).map((chapter, index) => [chapter, readings[index]]));
 function home(b){return b.subs.includes(ctx)?SUB[ctx]:SUB[b.subs[0]]}
 function card(b,q){
   const n=b.q.length,y=yrs(b);
@@ -472,7 +652,7 @@ const SAMPLE=`<p class="note">${ic('info',16)}<span>示範資料：書名、章�
 
 const V={
  home(){
-  return `<section class="hero"><div><h1>需要哪本書，<br>從這裡慢慢找到</h1><p>先選大類，再一層層細分到書、章節與歷年考題，最後用練習和測驗確認自己讀懂了。</p>
+  return `<section class="hero"><div><h1>今天想讀什麼？</h1><p>找教材、讀章節，做題驗收。</p>
   <form class="sbox" id="hs">${ic('search')}<input id="hq" placeholder="輸入關鍵詞，例如：比例原則、折舊、since" aria-label="關鍵詞搜尋"><button>搜尋</button></form>
   <div class="hot">${ic('spark',16)}熱門：${HOT.map(h=>`<button data-a="search" data-x="${esc(h)}">${esc(h)}</button>`).join('')}</div></div>${ILL_HERO}</section>
   <div class="sec"><h2>${ic('layers',24)}依分類找書</h2><small>${BOOKS.length} 本書 · ${CATS.length} 大類</small></div>
@@ -504,16 +684,17 @@ const V={
    ${b.ch.map((c,i)=>`<button class="mode" data-a="practice" data-x="${b.id}" data-y="c${i}"><span class="mi">${i+1}</span><h3>第${i+1}章練習</h3><p>${esc(c.t)}</p><span>${b.q.filter(q=>q.c===i).length} 題 ${ic('r',16)}</span></button>`).join('')}</div>`;
   const s0=home(b);
   return crumb([['首頁','home'],[s0.cat.name,'cat',s0.cat.id],[s0.name,'cat',s0.cat.id,s0.id],[b.t]])+
-  `<div class="bhead" style="--c:${b.cat.c}">${cover(b,1)}<div><div class="tags">${b.subs.map(s=>`<span class="tag">適用 ${esc(SUB[s].name)}</span>`).join('')}</div><h1>${esc(b.t)}</h1><p>${esc(b.d)}</p>
+  `<div class="bhead" style="--c:${b.cat.c}"><div class="book-art" aria-hidden="true">${cover(b,1)}</div><div class="book-info"><div class="tags">${b.subs.map(s=>`<span class="tag">適用 ${esc(SUB[s].name)}</span>`).join('')}</div><h1>${esc(b.t)}</h1><p>${esc(b.d)}</p><div class="meta book-stats"><span>${ic('book',16)}${b.ch.length} 章導讀與例題</span><span>${ic('pen',16)}${b.q.length} 題練習</span></div>
   <div class="acts"><button class="btn a" data-a="test" data-x="${b.id}">${ic('clock',18)}開始模擬測驗</button><button class="btn${isFav(b.id)?' on':''}" data-a="fav" data-x="${b.id}">${ic('heart',18)}${isFav(b.id)?'已收藏':'收藏'}</button><button class="btn" data-a="share" data-x="${b.id}">${ic('share',18)}分享</button></div>
   ${sc?`<div class="score">${ic('trophy',18)}上次測驗：${sc.r}/${sc.n} 題答對（${Math.round(sc.r/sc.n*100)}%）</div>`:''}</div></div>
-  <div class="tabs" role="tablist">${[['ch','章節內容','list'],['yr','歷年考題','cal'],['pr','練習與測驗','target']].map(([k,l,i])=>`<button role="tab" class="${t===k?'on':''}" data-a="tab" data-x="${k}">${ic(i,18)}${l}</button>`).join('')}</div><div>${body}</div>${SAMPLE}`;
+  <div class="tabs" role="tablist">${[['ch','章節內容','list'],['yr','歷年考題','cal'],['pr','練習與測驗','target']].map(([k,l,i])=>`<button role="tab" aria-selected="${t===k}" class="${t===k?'on':''}" data-a="tab" data-x="${k}">${ic(i,18)}${l}</button>`).join('')}</div><div>${body}</div>${SAMPLE}`;
  },
  chap(){
   const b=BK[cur.b],i=cur.i,c=b.ch[i],qs=b.q.filter(q=>q.c===i);
+  const [guide, example, question, answer] = chapterNotes.get(c);
   const s0=home(b);return crumb([['首頁','home'],[s0.cat.name,'cat',s0.cat.id],[s0.name,'cat',s0.cat.id,s0.id],[b.t,'book',b.id],[`第${i+1}章`]])+
-  `<div class="sec"><h2><span class="num" style="width:42px;height:42px;font-size:18px">${i+1}</span>${esc(c.t)}</h2><small>${esc(b.t)}</small></div><div class="row"><h3>${ic('bulb',22)}重點整理</h3><ul class="pts">${c.p.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
-  <div class="sec" style="margin-top:28px"><h2 style="font-size:20px">${ic('pen',20)}本章相關考題</h2><small>${qs.length} 題</small></div>
+  `<div class="sec"><h2><span class="num" style="width:42px;height:42px;font-size:18px">${i+1}</span>${esc(c.t)}</h2><small>${esc(b.t)}</small></div><article class="row reading"><h3>章節導讀</h3><p>${esc(guide)}</p></article><div class="row reading"><h3>${ic('bulb',22)}重點整理</h3><ul class="pts">${c.p.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
+  <article class="row reading"><h3>情境例題</h3><p>${esc(example)}</p><details><summary>自我檢核</summary><p>${esc(question)}</p><div class="ans">${esc(answer)}</div></details></article><div class="sec" style="margin-top:28px"><h2 style="font-size:20px">${ic('pen',20)}本章相關考題</h2><small>${qs.length} 題</small></div>
   <div class="list">${qs.map(q=>`<div class="row"><div class="q"><span class="yr">${q.y}年</span>${esc(q.q)}</div></div>`).join('')}</div>
   <div class="qnav"><div class="acts" style="margin:0">${i>0?`<button class="btn" data-a="chap" data-x="${b.id}" data-y="${i-1}">${ic('l',18)}上一章</button>`:''}${i<b.ch.length-1?`<button class="btn" data-a="chap" data-x="${b.id}" data-y="${i+1}">下一章${ic('r',18)}</button>`:''}</div>
   <button class="btn p" data-a="practice" data-x="${b.id}" data-y="c${i}" ${qs.length?'':'disabled'}>${ic('pen',18)}練習本章</button></div>`;
@@ -559,7 +740,7 @@ function results(){
   const L=q.toLowerCase(),has=s=>s.toLowerCase().includes(L);
   const mb=(a,x,y,label,txt)=>`<button class="btn sm" style="justify-content:flex-start;text-align:start;height:auto;padding:8px 12px" data-a="${a}" data-x="${x}" data-y="${y}">${label}${txt}</button>`;
   const out=BOOKS.map(b=>{const m=[];
-    b.ch.forEach((c,i)=>{const p=c.p.find(has);if(has(c.t)||p)m.push(mb('chap',b.id,i,ic('book',16),`<span><b>章節</b>｜${hl(c.t,q)}${p?'：'+hl(p,q):''}</span>`))});
+    b.ch.forEach((c,i)=>{const p=[...c.p,...chapterNotes.get(c)].find(has);if(has(c.t)||p)m.push(mb('chap',b.id,i,ic('book',16),`<span><b>章節</b>｜${hl(c.t,q)}${p?'：'+hl(p,q):''}</span>`))});
     b.q.forEach(x=>{if(has(x.q)||x.o.some(has))m.push(mb('book',b.id,'yr',ic('pen',16),`<span><b>考題</b>｜<span class="yr">${x.y}年</span>${hl(x.q,q)}</span>`))});
     const hit=has(b.t)||b.tags.some(has)||b.subs.some(s=>has(SUB[s].name))||has(b.cat.name);
     return (hit||m.length)?{b,m}:null}).filter(Boolean);
@@ -570,15 +751,26 @@ function results(){
 function render(){
   const m=$('#main');m.classList.remove('in');m.innerHTML=V[cur.v]();
   if(anim){void m.offsetWidth;m.classList.add('in');anim=false}
-  const st={home:0,cat:1,book:2,chap:2,quiz:3,result:3,favs:4,search:1}[cur.v];
-  setFlow(st);
-  $('#nav').innerHTML=[['home','首頁','home'],['search','搜尋','search'],['favs','收藏','heart']].map(([k,l,i])=>`<button data-a="${k}" class="${cur.v===k?'on':''}" aria-label="${l}">${ic(i,18)}<span class="tx">${l}</span>${k==='favs'&&favs.length?`<span class="badge">${favs.length}</span>`:''}</button>`).join('');
+  const titles = {home:'', cat:'分類書庫', book:'書籍詳情', chap:'章節閱讀',
+    quiz: cur.S?.label, result:'作答結果', search:'搜尋', favs:'收藏'};
+  const title = $('#screen-title');
+  title.textContent = titles[cur.v];
+  title.hidden = cur.v === 'home';
+  const back = $('.app-back');
+  back.hidden = !stack.length || ['home','search','favs'].includes(cur.v);
+  back.innerHTML = ic('l', 22);
+  const destinations = [['home','首頁','home'],['search','搜尋','search'],['favs','收藏','heart']];
+  const mainViews = destinations.map(([key]) => key);
+  const active = mainViews.includes(cur.v) ? cur.v :
+    [...stack].reverse().find(view => mainViews.includes(view.v))?.v || 'home';
+  $('#nav').innerHTML = destinations.map(([key, label, icon]) =>
+    `<button data-a="${key}" class="${active === key ? 'on' : ''}" ${active === key ? 'aria-current="true"' : ''}>${ic(icon,22)}<span class="tx">${label}</span>${key === 'favs' && favs.length ? `<span class="badge">${favs.length}</span>` : ''}</button>`
+  ).join('');
   const arc=document.querySelector('.ring .arc');if(arc)requestAnimationFrame(()=>requestAnimationFrame(()=>arc.setAttribute('stroke-dasharray',arc.dataset.d)));
-  if(cur.v==='search'){results();const i=$('#sq');i.focus();i.setSelectionRange(i.value.length,i.value.length);i.oninput=()=>{cur.q=i.value;results()};$('#ss').onsubmit=e=>{e.preventDefault();results()}}
+  if(cur.v==='search'){results();const i=$('#sq');i.oninput=()=>{cur.q=i.value;results()};$('#ss').onsubmit=e=>{e.preventDefault();results()}}
   if(cur.v==='home')$('#hs').onsubmit=e=>{e.preventDefault();go({v:'search',q:$('#hq').value})};
 }
-function setFlow(st){$('#flow').innerHTML=STEPS.map(([s,i],k)=>`${k?`<span class="ln${k<=st?' done':''}"></span>`:''}<span class="st ${k===st?'on':k<st?'done':''}"><i>${k<st?ic('check',14):ic(i,14)}</i>${s}</span>`).join('')}
-function go(v,push=true){if(push)stack.push(cur);cur=v;anim=true;render();window.scrollTo({top:0,behavior:'smooth'})}
+function go(v,push=true){if(push)stack.push(cur);cur=v;anim=true;render();window.scrollTo({top:0,behavior:'instant'})}
 function start(id,mode,spec){
   const b=BK[id];let qs=b.q,label='全書練習';
   if(spec&&spec[0]==='c'){const i=+spec.slice(1);qs=b.q.filter(q=>q.c===i);label=`第${i+1}章練習`}
@@ -590,10 +782,15 @@ function start(id,mode,spec){
 function share(id){
   const b=BK[id],url=location.href.split('#')[0]+'#'+id;
   const txt=`推薦一本書：《${b.t}》\n適用：${b.subs.map(s=>SUB[s].name).join('、')}\n內容：${b.ch.length} 章重點＋${b.q.length} 題歷年考題，可直接練習與測驗。\n${url}`;
-  $('#sheet').innerHTML=`<div class="grab"></div><h2>${ic('share',22)}分享這本書</h2><div class="prev">${cover(b)}<div><b>${esc(b.t)}</b><span class="meta"><span>${b.subs.map(s=>esc(SUB[s].name)).join('・')}</span></span></div></div><textarea id="st" aria-label="分享內容">${esc(txt)}</textarea><div class="acts"><button class="btn" data-a="close">關閉</button><button class="btn" data-a="copy" data-x="${esc(url)}">${ic('link',18)}複製連結</button><button class="btn p" data-a="copy" data-x="__t">${ic('copy',18)}複製分享文字</button></div>`;
-  document.body.classList.add('open');setFlow(5);
+  $('#sheet').innerHTML=`<div class="grab"></div><h2 id="share-title">${ic('share',22)}分享這本書</h2><div class="prev">${cover(b)}<div><b>${esc(b.t)}</b><span class="meta"><span>${b.subs.map(s=>esc(SUB[s].name)).join('・')}</span></span></div></div><textarea id="st" aria-label="分享內容">${esc(txt)}</textarea><div class="acts"><button class="btn" data-a="close">關閉</button><button class="btn" data-a="copy" data-x="${esc(url)}">${ic('link',18)}複製連結</button><button class="btn p" data-a="copy" data-x="__t">${ic('copy',18)}複製分享文字</button></div>`;
+  share.trigger = document.activeElement;
+  $('#sheet').inert = false;
+  document.body.classList.add('open');
+  $('#sheet [data-a="close"]').focus();
+  for (const item of document.querySelectorAll('header, main, #nav')) item.inert = true;
 }
 const A={
+ back:()=>{if(stack.length)go(stack.pop(),false)},
  home:()=>{stack=[];go({v:'home'},false)},
  cat:(x,y)=>go({v:'cat',c:x,s:y||'all'}),
  sub:x=>{cur.s=x;anim=true;render()},
@@ -608,32 +805,28 @@ const A={
  prev:()=>{cur.S.i--;anim=true;render()},
  jump:x=>{cur.S.i=+x;render()},
  submit:()=>{const S=cur.S;if(S.mode==='t'&&S.ans.some(a=>a==null)&&!S.warn){S.warn=1;toast('還有題目未作答，再按一次交卷','info');return}
-   S.t1=Date.now();if(S.label==='模擬測驗'){scores[S.b]={r:S.qs.filter((q,k)=>S.ans[k]===q.a).length,n:S.qs.length};store.set('bk-scores',scores)}cur={v:'result',S};anim=true;render();window.scrollTo({top:0,behavior:'smooth'})},
+   S.t1=Date.now();if(S.label==='模擬測驗'){scores[S.b]={r:S.qs.filter((q,k)=>S.ans[k]===q.a).length,n:S.qs.length};store.set('bk-scores',scores)}cur={v:'result',S};anim=true;render();window.scrollTo({top:0,behavior:'instant'})},
  retry:()=>{const S=cur.S;start(S.b,'p',S.qs.filter((q,k)=>S.ans[k]!==q.a))},
  fav:x=>{favs=isFav(x)?favs.filter(i=>i!==x):[...favs,x];store.set('bk-favs',favs);toast(isFav(x)?'已加入收藏':'已取消收藏','heart');
    if(cur.v==='search'){render()}else render()},
  share:x=>share(x),
- close:()=>{document.body.classList.remove('open');setFlow({home:0,cat:1,book:2,chap:2,quiz:3,result:3,favs:4,search:1}[cur.v])},
+ close:()=>{
+   if(!document.body.classList.contains('open'))return;
+   document.body.classList.remove('open');
+   $('#sheet').inert = true;
+   for(const item of document.querySelectorAll('header, main, #nav'))item.inert = false;
+   share.trigger?.focus();
+ },
  copy:x=>{const t=x==='__t'?$('#st').value:x;const fb=()=>{const a=$('#st');a.focus();a.select();toast('請按 Ctrl/⌘ + C 複製','info')};
    try{navigator.clipboard.writeText(t).then(()=>toast('已複製'),fb)}catch(e){fb()}},
- search:x=>{if(cur.v==='search'&&x!==undefined){cur.q=x;$('#sq').value=x;results();return}go({v:'search',q:x||''})},
- favs:()=>go({v:'favs'})
+ search:x=>{if(cur.v==='search'&&x!==undefined){cur.q=x;$('#sq').value=x;results();return}if(cur.v==='search'){$('#sq').focus();return}stack=[];go({v:'search',q:x||''},false)},
+ favs:()=>{if(cur.v!=='favs'){stack=[];go({v:'favs'},false)}}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const{a,x,y}=t.dataset;if(a==='fav')e.stopPropagation();A[a]&&A[a](x===''?undefined:x,y===''?undefined:y,t)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')A.close();const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('bk'))t.click();
-  if(cur.v==='quiz'&&!/INPUT|TEXTAREA/.test(t.tagName)){const k='abcd1234'.indexOf(e.key.toLowerCase());if(k>-1){const btn=document.querySelectorAll('.opt')[k%4];btn&&!btn.disabled&&btn.click()}}});
+  if(cur.v==='quiz'&&!document.body.classList.contains('open')&&!/INPUT|TEXTAREA/.test(t.tagName)){const k='abcd1234'.indexOf(e.key.toLowerCase());if(k>-1){const btn=document.querySelectorAll('.opt')[k%4];btn&&!btn.disabled&&btn.click()}}});
 const tick=setInterval(()=>{const el=document.getElementById('tm');if(el&&cur.v==='quiz')el.textContent=fmt(Date.now()-cur.S.t0)},1000);
 
-const mq=window.matchMedia('(hover:hover) and (pointer:fine)'),rm=window.matchMedia('(prefers-reduced-motion:reduce)');
-if(mq.matches&&!rm.matches){
-  const dot=$('#cdot'),ring=$('#cring');let mx=-100,my=-100,rx=-100,ry=-100,seen=false;
-  const HOV='button,a,[data-a],.bk,summary,.opt,input,textarea';
-  document.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(!seen){seen=true;rx=mx;ry=my;document.body.classList.add('cc')}dot.style.transform=`translate(${mx}px,${my}px)`;
-    const h=e.target.closest&&e.target.closest(HOV);ring.classList.toggle('big',!!h&&!/INPUT|TEXTAREA/.test(e.target.tagName))});
-  document.addEventListener('pointerdown',()=>ring.classList.add('down'));document.addEventListener('pointerup',()=>ring.classList.remove('down'));
-  document.documentElement.addEventListener('pointerleave',()=>{document.body.classList.remove('cc');seen=false});
-  const loop=()=>{rx+=(mx-rx)*.18;ry+=(my-ry)*.18;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(loop)};loop();
-}
 const h=location.hash.slice(1);
 if(BK[h]){stack=[{v:'home'}];cur={v:'book',b:h,t:'ch'}}
 render();
