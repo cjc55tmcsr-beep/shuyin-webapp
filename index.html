@@ -52,7 +52,7 @@ nav button.on{background:var(--paper);color:var(--pri);box-shadow:var(--sh)}
   <div class="wrap top">
     <button class="app-back" data-a="back" aria-label="返回上一頁" hidden></button>
     <button class="brand" data-a="home" aria-label="回首頁"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.3 9.2 4.3 12 6c2.8-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.2-1.2-8 .5-2.8-1.7-5.5-1.7-8-.5z" fill="#fff"/><path d="M12 6v13.5" stroke="#e47a3d" stroke-width="1.6"/></svg></span><span>書引</span></button>
-    <p class="screen-title" id="screen-title" hidden></p>
+    <p class="screen-title" id="screen-title" hidden></p><div id="screen-tools"></div>
   </div>
 </header>
 <nav id="nav" aria-label="主要導覽"></nav>
@@ -484,6 +484,177 @@ nav#nav button.on { color: #fff; background: #596551; }
 @media(min-width:560px) { .shelf { grid-auto-columns: minmax(132px,1fr); grid-template-columns: repeat(4,minmax(0,1fr)); } }
 
 </style>
+<style id="reference-layout">
+:root {
+  --bg: light-dark(#eff0e9,#1c211a);
+  --soft: light-dark(#dde2d1,#394433);
+  --soft2: light-dark(#e8eadf,#2c3428);
+  --line: light-dark(#e1e4d9,#434b3e);
+  --header-height: 64px;
+}
+body { background: light-dark(#dcdfd3,#10150f); }
+body::before {
+  background: linear-gradient(160deg, var(--soft), var(--bg) 32%, var(--bg));
+}
+.top {
+  min-height: calc(var(--header-height) + env(safe-area-inset-top));
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  background: color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter: blur(14px);
+}
+.brand { grid-column: 2; grid-row: 1; gap: 7px; font-size: 1.05rem; padding: 0 6px; }
+.brand .logo { width: 28px; height: 28px; }
+.brand .logo svg { width: 18px; }
+.app-back { grid-column: 1; grid-row: 1; justify-self: start; width: 44px; height: 44px; }
+.screen-title { grid-column: 2; grid-row: 1; font-size: .96rem; text-align: center; }
+body:not([data-view="home"]) .brand { display: none; }
+#screen-tools { grid-column: 3; grid-row: 1; display: flex; gap: 4px; justify-self: end; }
+#screen-tools button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+}
+#screen-tools button[aria-pressed="true"] { color: var(--pri); background: var(--soft); }
+#screen-tools button[aria-pressed="true"] .ic { fill: currentColor; }
+nav#nav {
+  grid-template-columns: repeat(3,auto);
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  padding: 5px;
+  gap: 5px;
+  border-color: #3b4136;
+  z-index: 12;
+}
+nav#nav button {
+  flex-direction: row;
+  gap: 6px;
+  padding-inline: 12px;
+  min-width: 48px;
+  min-height: 46px;
+  background: #30332c;
+}
+.library-intro h1 {
+  font-size: clamp(1.9rem, 7vw, 2.65rem);
+  letter-spacing: -.055em;
+  margin: 6px 0 15px;
+}
+.library-intro .sbox { max-width: none; padding: 4px; gap: 8px; box-shadow: var(--sh); }
+.search-orb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #253e30;
+  background: linear-gradient(135deg,#dcecd1,#b2c6e6,#dbcae7);
+}
+.library-intro .sbox button { min-width: 44px; justify-content: center; }
+.library-filters { display: flex; overflow-x: auto; gap: 7px; padding: 12px 3px 10px; margin-inline: -3px; }
+.library-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--soft2);
+  font-size: .85rem;
+}
+.library-filters button[aria-pressed="true"] { background: #1c211a; color: #fff; }
+.library-feed { display: grid; gap: 12px; }
+.library-feed .sec { margin: 3px 0 0; }
+.library-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 6px;
+  box-shadow: var(--sh);
+}
+.library-cover, .book-art {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: clamp(174px, 54vw, 280px);
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 19px;
+  background: var(--soft);
+}
+.library-cover .subject-art, .book-art .subject-art {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border-radius: 0;
+  z-index: -2;
+  background-size: 200% auto;
+}
+.library-cover .cover { transform: rotate(-8deg); width: 88px; height: 116px; }
+.library-cover-tag, .library-cover-stats {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  font-size: .75rem;
+  padding: 5px 10px;
+}
+.library-cover-tag { right: 9px; top: 9px; background: #4e5947; color: #fff; }
+.library-cover-stats { left: 9px; bottom: 9px; background: var(--bg); color: var(--ink); }
+.library-card-info { padding: 10px 9px 5px; }
+.library-card-info p { margin: 5px 0 6px; color: var(--mut); font-size: .88rem; }
+.feed-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--soft);
+  font-size: .84rem;
+  font-weight: 700;
+}
+.library-card-info .feed-link { margin-inline-start: auto; }
+.bhead { background: var(--paper); padding: 6px; margin-bottom: 9px; }
+.book-info {
+  background: var(--panel);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.book-info .acts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.book-info .acts .btn { min-height: 48px; font-size: .92rem; }
+.book-info .acts .btn:last-child { background: var(--soft); }
+.tabs { top: calc(var(--header-height) + env(safe-area-inset-top)); }
+.query-summary { display: flex; justify-content: end; margin: 4px 0 10px; }
+.query-summary span {
+  max-width: 90%;
+  overflow-wrap: anywhere;
+  border-radius: 18px 18px 5px 18px;
+  background: #20231e;
+  color: white;
+  padding: 8px 14px;
+}
+.result-count { background: var(--paper); border-radius: 18px 18px 18px 5px; padding: 10px 14px; margin-bottom: 10px; }
+.search-results .bk { background: var(--paper); }
+@media(max-width:360px) {
+  #screen-tools { gap: 0; }
+  .library-cover-tag { font-size: .68rem; }
+}
+
+</style>
 <script>
 {
 const CATS=[
@@ -718,14 +889,33 @@ const marketList = id => marketBooks.filter(([category])=>category===id).map(([c
 const marketSection = id => `<section class="market"><div class="sec"><h2>市售參考書</h2></div><p>依考試類別整理，點書卡查看出版書目與實體封面。</p><div class="market-grid">${marketList(id)}</div></section>`;
 const V={
  home(){
-  return `<section class="hero"><div><h1>今天想讀什麼？</h1><p>找教材、讀章節，做題驗收。</p>
-  <form class="sbox" id="hs">${ic('search')}<input id="hq" placeholder="輸入關鍵詞，例如：比例原則、折舊、since" aria-label="關鍵詞搜尋"><button>搜尋</button></form>
-  <div class="hot">${ic('spark',16)}熱門：${HOT.map(h=>`<button data-a="search" data-x="${esc(h)}">${esc(h)}</button>`).join('')}</div></div>${ILL_HERO}</section>
-  <section class="featured"><div class="sec"><h2>新上架教材</h2></div><div class="shelf">${BOOKS.slice(-4).map(b=>`<button class="shelf-card" data-a="book" data-x="${b.id}">${subjectArt(b.cat.id)}<strong>${esc(b.t)}</strong><small>${b.ch.length} 章 · ${b.q.length} 題</small></button>`).join('')}</div></section>
-  <div class="sec"><h2>${ic('layers',24)}依分類找書</h2><small>${BOOKS.length} 本書 · ${CATS.length} 大類</small></div>
-  <div class="cats">${CATS.map(c=>{const n=BOOKS.filter(b=>b.subs.some(s=>SUB[s].cat===c)).length;
-   return `<div class="cat" style="--c:${c.c}"><button class="go" data-a="cat" data-x="${c.id}" aria-label="${c.name}"></button><span class="more">${ic('r',18)}</span><span class="em">${ic(CI[c.id],28)}</span><h3>${c.name}</h3><p>${c.desc} · ${n} 本</p>
-   <div class="subs">${c.subs.map(s=>`<button data-a="cat" data-x="${c.id}" data-y="${s.id}">${s.name}</button>`).join('')}</div></div>`}).join('')}</div>${SAMPLE}`;
+  const selected = CATS.find(category => category.id === cur.category);
+  const books = BOOKS.filter(book => !selected || book.subs.some(id => SUB[id].cat === selected));
+  const selection = selected ? books : books.slice(-4);
+  return `<section class="library-intro"><h1>今天想讀什麼？</h1>
+    <form class="sbox" id="hs"><span class="search-orb">${ic('search',19)}</span>
+      <input id="hq" placeholder="搜尋書名、考試或關鍵詞" aria-label="關鍵詞搜尋">
+      <button aria-label="搜尋">${ic('r',20)}</button>
+    </form>
+  </section>
+  <div class="library-filters" role="group" aria-label="考試分類">
+    ${[{id:'all',name:'全部'},...CATS].map(c=>`<button data-a="homefilter" data-x="${c.id}" aria-pressed="${(selected?.id||'all')===c.id}">${CI[c.id]?ic(CI[c.id],16):''}${c.name}</button>`).join('')}
+  </div>
+  <section class="library-feed"><div class="sec">
+    <h2>${selected ? selected.name : '新上架教材'}</h2>
+    ${selected ? `<button class="feed-link" data-a="cat" data-x="${selected.id}">分類與市售書 ${ic('r',16)}</button>` : `<small>${BOOKS.length} 本教材 · ${CATS.length} 大類</small>`}
+  </div>
+  ${selection.map(b=>`<article class="library-card">
+    <button class="library-cover" data-a="book" data-x="${b.id}" aria-label="查看${esc(b.t)}">
+      ${subjectArt(b.cat.id)}
+      <span class="library-cover-tag">${esc(b.cat.name)}</span>
+      ${cover(b)}
+      <span class="library-cover-stats">${ic('book',16)} ${b.ch.length} 章 <span>·</span> ${ic('pen',16)} ${b.q.length} 題</span>
+    </button>
+    <div class="library-card-info"><h3>${esc(b.t)}</h3><p>${esc(b.d)}</p>
+      <button class="feed-link" data-a="book" data-x="${b.id}">查看教材 ${ic('r',16)}</button>
+    </div>
+  </article>`).join('')}</section>${SAMPLE}`;
  },
  cat(){
   const c=CATS.find(x=>x.id===cur.c),s=cur.s||'all';
@@ -751,9 +941,9 @@ const V={
    ${b.ch.map((c,i)=>`<button class="mode" data-a="practice" data-x="${b.id}" data-y="c${i}"><span class="mi">${i+1}</span><h3>第${i+1}章練習</h3><p>${esc(c.t)}</p><span>${b.q.filter(q=>q.c===i).length} 題 ${ic('r',16)}</span></button>`).join('')}</div>`;
   const s0=home(b);
   return crumb([['首頁','home'],[s0.cat.name,'cat',s0.cat.id],[s0.name,'cat',s0.cat.id,s0.id],[b.t]])+
-  `<div class="bhead" style="--c:${b.cat.c}"><div class="book-art" aria-hidden="true">${subjectArt(b.cat.id)}${cover(b,1)}</div><div class="book-info"><div class="tags">${b.subs.map(s=>`<span class="tag">適用 ${esc(SUB[s].name)}</span>`).join('')}</div><h1>${esc(b.t)}</h1><p>${esc(b.d)}</p><div class="meta book-stats"><span>${ic('book',16)}${b.ch.length} 章導讀與例題</span><span>${ic('pen',16)}${b.q.length} 題練習</span></div>
-  <div class="acts"><button class="btn a" data-a="chap" data-x="${b.id}" data-y="0">${ic('book',18)}開始閱讀</button><button class="btn" data-a="practice" data-x="${b.id}" data-y="all">${ic('pen',18)}開始練習</button><button class="btn${isFav(b.id)?' on':''}" data-a="fav" data-x="${b.id}">${ic('heart',18)}${isFav(b.id)?'已收藏':'收藏'}</button><button class="btn" data-a="share" data-x="${b.id}">${ic('share',18)}分享</button></div>
-  ${sc?`<div class="score">${ic('trophy',18)}上次測驗：${sc.r}/${sc.n} 題答對（${Math.round(sc.r/sc.n*100)}%）</div>`:''}</div></div>
+  `<div class="bhead" style="--c:${b.cat.c}"><div class="book-art" aria-hidden="true">${subjectArt(b.cat.id)}${cover(b,1)}</div></div><div class="book-info"><div class="tags">${b.subs.map(s=>`<span class="tag">適用 ${esc(SUB[s].name)}</span>`).join('')}</div><h1>${esc(b.t)}</h1><p>${esc(b.d)}</p><div class="meta book-stats"><span>${ic('book',16)}${b.ch.length} 章導讀與例題</span><span>${ic('pen',16)}${b.q.length} 題練習</span></div>
+  <div class="acts"><button class="btn a" data-a="chap" data-x="${b.id}" data-y="0">${ic('book',18)}開始閱讀</button><button class="btn" data-a="practice" data-x="${b.id}" data-y="all">${ic('pen',18)}開始練習</button></div>
+  ${sc?`<div class="score">${ic('trophy',18)}上次測驗：${sc.r}/${sc.n} 題答對（${Math.round(sc.r/sc.n*100)}%）</div>`:''}</div>
   <div class="tabs" role="tablist">${[['ch','章節內容','list'],['yr','題庫解析','cal'],['pr','練習與測驗','target']].map(([k,l,i])=>`<button role="tab" aria-selected="${t===k}" class="${t===k?'on':''}" data-a="tab" data-x="${k}">${ic(i,18)}${l}</button>`).join('')}</div><div>${body}</div>${SAMPLE}`;
  },
  chap(){
@@ -792,7 +982,7 @@ const V={
  },
  search(){
   return `<div class="sec"><h2>${ic('search',24)}關鍵詞找書</h2></div><form class="sbox" id="ss" style="margin-bottom:14px;max-width:none;box-shadow:var(--sh)">${ic('search')}<input id="sq" value="${esc(cur.q||'')}" placeholder="書名、章節、考點或題目文字" aria-label="關鍵詞"><button>搜尋</button></form>
-  <div class="chips">${HOT.map(h=>`<button class="chip" data-a="search" data-x="${esc(h)}">${ic('spark',14)}${esc(h)}</button>`).join('')}</div><div id="res"></div>`;
+  <div class="chips">${HOT.map(h=>`<button class="chip" data-a="search" data-x="${esc(h)}">${ic('spark',14)}${esc(h)}</button>`).join('')}</div><div id="res" aria-live="polite" class="search-results"></div>`;
  },
  favs(){
   const list=favs.map(id=>BK[id]);
@@ -811,7 +1001,7 @@ function results(){
     b.q.forEach(x=>{if(has(x.q)||x.o.some(has))m.push(mb('book',b.id,'yr',ic('pen',16),`<span><b>考題</b>｜<span class="yr">${x.y ? x.y+' 年示範' : '自編題'}</span>${hl(x.q,q)}</span>`))});
     const hit=has(b.t)||b.tags.some(has)||b.subs.some(s=>has(SUB[s].name))||has(b.cat.name);
     return (hit||m.length)?{b,m}:null}).filter(Boolean);
-  el.innerHTML=out.length?`<p class="meta" style="margin:0 0 12px"><span>${ic('spark',14)}找到 ${out.length} 本相關書籍</span></p><div class="list">${out.map(({b,m})=>`<div>${card(b,q)}${m.length?`<div class="list" style="gap:6px;margin:10px 0 6px 20px">${m.slice(0,4).join('')}</div>`:''}</div>`).join('')}</div>`
+  el.innerHTML=out.length?`<div class="query-summary"><span>${esc(q)}</span></div><p class="meta result-count"><span>${ic('search',14)}找到 ${out.length} 本相關書籍</span></p><div class="list">${out.map(({b,m})=>`<div>${card(b,q)}${m.length?`<div class="list" style="gap:6px;margin:10px 0 6px 20px">${m.slice(0,4).join('')}</div>`:''}</div>`).join('')}</div>`
    :`<div class="empty">${ILL_EMPTY}找不到「${esc(q)}」相關的書。<br>試試較短的關鍵詞，或從分類瀏覽。<br><button class="btn p" data-a="home">${ic('layers',18)}回分類</button></div>`;
 }
 
@@ -821,6 +1011,11 @@ function render(){
   const titles = {home:'', cat:'分類書庫', book:'書籍詳情', chap:'章節閱讀',
     quiz: cur.S?.label, result:'作答結果', search:'搜尋', favs:'收藏'};
   const title = $('#screen-title');
+  document.body.dataset.view = cur.v;
+  const tools = $('#screen-tools');
+  tools.innerHTML = cur.v === 'book'
+    ? `<button data-a="share" data-x="${cur.b}" aria-label="分享">${ic('share',20)}</button><button data-a="fav" data-x="${cur.b}" aria-label="收藏" aria-pressed="${isFav(cur.b)}">${ic('heart',20)}</button>`
+    : cur.v === 'home' ? `<button data-a="favs" aria-label="我的收藏">${ic('heart',20)}</button>` : '';
   title.textContent = titles[cur.v];
   title.hidden = cur.v === 'home';
   const back = $('.app-back');
@@ -858,6 +1053,12 @@ function share(id){
 }
 const A={
  back:()=>{if(stack.length)go(stack.pop(),false)},
+ homefilter:(id,_unused,button)=>{
+   if ((cur.category||'all')===id)return;
+   cur.category=id;
+   render();
+   document.querySelector(`[data-a="homefilter"][data-x="${id}"]`)?.focus({preventScroll:true});
+ },
  home:()=>{stack=[];go({v:'home'},false)},
  cat:(x,y)=>go({v:'cat',c:x,s:y||'all'}),
  sub:x=>{cur.s=x;anim=true;render()},
