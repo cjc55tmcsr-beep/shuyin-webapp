@@ -794,6 +794,30 @@ nav#nav button.on .ic{stroke-width:2.4}
 }
 
 </style>
+<style id="soft-background">
+:root {
+  --ios-surface: light-dark(#f2f2eb,#1d221d);
+  --ios-group: light-dark(#fffefa,#282e27);
+  --ios-separator: light-dark(#dfe2d6,#414a3f);
+  --ios-accent: light-dark(#344f3d,#b4d4b6);
+  --screen-wash: linear-gradient(165deg,light-dark(#dfe6d6,#303b2e) 0%,var(--ios-surface) 46%,light-dark(#f6f3eb,#23271f) 100%);
+}
+body::before { background: var(--screen-wash); }
+.top { background: color-mix(in srgb,var(--bg) 82%,transparent); }
+.library-intro .sbox,#ss { background: light-dark(#ffffffd9,#353d33); }
+.library-filters button { background: light-dark(#fafaf4,#30382e); }
+.library-filters button[aria-pressed="true"] { background: var(--btn); }
+.library-card,.book-info,.row,.bk,.qcard { box-shadow: 0 3px 12px #2438220a; }
+nav#nav { background: color-mix(in srgb,var(--paper) 94%,transparent); }
+@media (min-width:600px) and (hover:hover) and (pointer:fine) {
+  body {
+    background: radial-gradient(ellipse at 48% 18%,light-dark(#e6e7df,#40463b) 0%,transparent 65%),
+                linear-gradient(150deg,light-dark(#c7cbc1,#272e26),light-dark(#b1b7ad,#161a16));
+  }
+  .phone-shell { background: var(--screen-wash); }
+  .phone-status { background: color-mix(in srgb,var(--soft) 38%,transparent); }
+}
+</style>
 <script>
 {
 const CATS=[
