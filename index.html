@@ -48,6 +48,12 @@ nav button.on{background:var(--paper);color:var(--pri);box-shadow:var(--sh)}
 .flow .ln.done{background:var(--apr)}
 @media(max-width:600px){nav .tx{display:none}nav button{padding:0 12px}.brand span{display:none}}
 </style>
+<div class="phone-shell">
+<div class="phone-status" aria-hidden="true">
+  <span>9:41</span><span class="phone-island"></span>
+  <span class="phone-indicators"><span class="phone-signal"><i></i><i></i><i></i><i></i></span><span class="phone-wifi">•</span><span class="phone-battery"></span></span>
+</div>
+<div class="phone-scroll">
 <header>
   <div class="wrap top">
     <button class="app-back" data-a="back" aria-label="返回上一頁" hidden></button>
@@ -55,7 +61,7 @@ nav button.on{background:var(--paper);color:var(--pri);box-shadow:var(--sh)}
     <p class="screen-title" id="screen-title" hidden></p><div id="screen-tools"></div>
   </div>
 </header>
-<nav id="nav" aria-label="主要導覽"></nav>
+
 
 <style>
 main{padding:26px 0 90px}
@@ -105,6 +111,8 @@ main{padding:26px 0 90px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.hero .art{order:-1;justify-self:center;max-width:320px}}
 </style>
 <main><div class="wrap" id="main"></div></main>
+</div>
+<nav id="nav" aria-label="主要導覽"></nav>
 
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
@@ -718,6 +726,74 @@ nav#nav button.on .ic{stroke-width:2.4}
 .toast{bottom:calc(72px + env(safe-area-inset-bottom))}
 @media(prefers-reduced-transparency:reduce){.top,nav#nav{background:var(--ios-group);backdrop-filter:none}}
 </style>
+</div>
+<style id="phone-frame">
+.phone-status { display: none; }
+@media (min-width: 600px) and (hover: hover) and (pointer: fine) {
+  body {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    background: light-dark(#aeb0ad,#252824);
+    padding: 12px;
+  }
+  body::before { display: none; }
+  .phone-shell {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    width: 393px;
+    height: min(852px, calc(100dvh - 24px));
+    border: 1px solid light-dark(#f6f6f3,#464943);
+    border-radius: 43px;
+    overflow: hidden;
+    background: var(--bg);
+    box-shadow: 0 18px 48px #1419114a;
+  }
+  .phone-status {
+    position: relative;
+    flex: 0 0 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .phone-island {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 112px;
+    height: 29px;
+    border-radius: 25px;
+    background: #050505;
+  }
+  .phone-indicators { display: flex; align-items: center; gap: 5px; }
+  .phone-signal { display: flex; align-items: end; gap: 1px; height: 10px; }
+  .phone-signal i { width: 2px; background: currentColor; border-radius: 1px; }
+  .phone-signal i:nth-child(1) { height: 3px; }
+  .phone-signal i:nth-child(2) { height: 5px; }
+  .phone-signal i:nth-child(3) { height: 7px; }
+  .phone-signal i:nth-child(4) { height: 9px; }
+  .phone-wifi { width: 10px; height: 8px; border: 2px solid currentColor; border-width: 2px 0 0; border-radius: 60%; text-align: center; font-size: 8px; line-height: 5px; }
+  .phone-battery { position: relative; width: 18px; height: 9px; border: 1px solid currentColor; border-radius: 3px; }
+  .phone-battery::before { content: ""; position: absolute; inset: 1px 3px 1px 1px; background: currentColor; border-radius: 1px; }
+  .phone-battery::after { content: ""; position: absolute; right: -3px; top: 2px; width: 1px; height: 3px; background: currentColor; }
+  .phone-scroll { min-height: 0; flex: 1; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; }
+  .phone-scroll main { padding-bottom: 99px; }
+  .phone-shell #nav,.phone-shell .scrim,.phone-shell .sheet,.phone-shell .toast { position: absolute; }
+  .phone-shell #nav { padding-bottom: 18px; }
+  .phone-shell #nav::after { content: ""; position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 118px; height: 4px; border-radius: 9px; background: var(--ink); pointer-events: none; }
+  .phone-shell .sheet { max-height: calc(100% - 46px); }
+  .phone-shell .toast { bottom: 85px; }
+  body.open .phone-shell .toast { bottom: 14px; }
+}
+
+</style>
 <script>
 {
 const CATS=[
@@ -1119,7 +1195,12 @@ function render(){
   if(cur.v==='search'){results();const i=$('#sq');i.oninput=()=>{cur.q=i.value;results()};$('#ss').onsubmit=e=>{e.preventDefault();results()}}
   if(cur.v==='home')$('#hs').onsubmit=e=>{e.preventDefault();go({v:'search',q:$('#hq').value})};
 }
-function go(v,push=true){if(push)stack.push(cur);cur=v;anim=true;render();window.scrollTo({top:0,behavior:'instant'})}
+function scrollToTop(){
+  const scroller = $('.phone-scroll');
+  const target = getComputedStyle(scroller).overflowY === 'auto' ? scroller : window;
+  target.scrollTo({top:0,behavior:'instant'});
+}
+function go(v,push=true){if(push)stack.push(cur);cur=v;anim=true;render();scrollToTop()}
 function start(id,mode,spec){
   const b=BK[id];let qs=b.q,label='全書練習';
   if(spec&&spec[0]==='c'){const i=+spec.slice(1);qs=b.q.filter(q=>q.c===i);label=`第${i+1}章練習`}
@@ -1160,7 +1241,7 @@ const A={
  prev:()=>{cur.S.i--;anim=true;render()},
  jump:x=>{cur.S.i=+x;render()},
  submit:()=>{const S=cur.S;if(S.mode==='t'&&S.ans.some(a=>a==null)&&!S.warn){S.warn=1;toast('還有題目未作答，再按一次交卷','info');return}
-   S.t1=Date.now();if(S.label==='模擬測驗'){scores[S.b]={r:S.qs.filter((q,k)=>S.ans[k]===q.a).length,n:S.qs.length};store.set('bk-scores',scores)}cur={v:'result',S};anim=true;render();window.scrollTo({top:0,behavior:'instant'})},
+   S.t1=Date.now();if(S.label==='模擬測驗'){scores[S.b]={r:S.qs.filter((q,k)=>S.ans[k]===q.a).length,n:S.qs.length};store.set('bk-scores',scores)}cur={v:'result',S};anim=true;render();scrollToTop()},
  retry:()=>{const S=cur.S;start(S.b,'p',S.qs.filter((q,k)=>S.ans[k]!==q.a))},
  fav:x=>{favs=isFav(x)?favs.filter(i=>i!==x):[...favs,x];store.set('bk-favs',favs);toast(isFav(x)?'已加入收藏':'已取消收藏','heart');
    if(cur.v==='search'){render()}else render()},
