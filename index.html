@@ -485,6 +485,21 @@ nav#nav button.on { color: #fff; background: #596551; }
 
 </style>
 <style id="reference-layout">
+/* iPhone 16 portrait layout. Content continues vertically as needed. */
+:root { --phone-width: 393px; }
+body::before { width: min(100%, var(--phone-width)); }
+.wrap { max-width: var(--phone-width); }
+.sheet { width: min(100%, var(--phone-width)); }
+nav#nav { max-width: min(calc(100% - 32px), calc(var(--phone-width) - 32px)); }
+.toast { max-width: min(calc(100% - 24px), calc(var(--phone-width) - 24px)); }
+.library-cover, .book-art { min-height: clamp(174px, 54vw, 212px); }
+.library-filters { overscroll-behavior-inline: contain; }
+.book-info .acts .btn { white-space: normal; }
+@media (max-width: 350px) {
+  nav#nav button { padding-inline: 8px; }
+  .qcard { padding-inline: 11px; }
+}
+
 .civil-tracks{margin-bottom:16px}.civil-tracks .sec{margin-bottom:8px}.civil-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.civil-grid .btn{white-space:normal;padding:6px;line-height:1.25}
 
 :root {
@@ -656,6 +671,52 @@ nav#nav button {
   .library-cover-tag { font-size: .68rem; }
 }
 
+</style>
+<style id="ios-interface">
+:root{
+  --ios-surface:light-dark(#f2f2f7,#1c1c1e);
+  --ios-group:light-dark(#fff,#2c2c2e);
+  --ios-separator:light-dark(#dedee5,#424247);
+  --ios-accent:light-dark(#305942,#aad6b7);
+  --bg:var(--ios-surface);
+  --paper:var(--ios-group);
+  --line:var(--ios-separator);
+  --pri:var(--ios-accent);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",system-ui,sans-serif}
+body::before{background:var(--ios-surface)}
+h1,h2,h3,.qtext{font-family:inherit}
+.top{min-height:calc(52px + env(safe-area-inset-top));background:color-mix(in srgb,var(--ios-surface) 86%,transparent);border-bottom:1px solid var(--ios-separator)}
+:root{--header-height:52px}
+.top .app-back{background:transparent;color:var(--ios-accent)}
+#screen-tools button{background:transparent;color:var(--ios-accent);border:0}
+.library-intro h1{font-size:2rem;font-weight:750;letter-spacing:-.035em}
+.library-intro .sbox,#ss{background:light-dark(#e6e6ed,#353538);border:0;box-shadow:none!important;border-radius:13px}
+.library-intro .sbox button,#ss button{border-radius:10px;background:var(--btn)}
+.search-orb{background:none;color:var(--mut);width:30px}
+.library-filters button{background:var(--paper)}
+.library-filters button[aria-pressed="true"]{background:var(--btn);color:#fff}
+.library-card,.book-info,.bhead,.row,.bk,.market-card,.mode,.qcard,.rv,.empty,.res{background:var(--paper);border-radius:17px;box-shadow:none}
+.library-card{padding:0;overflow:hidden}
+.library-card .library-cover{border-radius:0}
+.library-card-info{padding:12px}
+.book-info .acts .btn,.feed-link{border-radius:12px}
+.tabs{background:light-dark(#e7e8ed,#39393d);border:0;border-radius:11px;padding:3px;box-shadow:0 1px 0 var(--line)}
+.tabs button{border-radius:8px}
+nav#nav{
+  width:min(100%,var(--phone-width));max-width:none;bottom:0;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0;padding:4px max(9px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+  border:0;border-top:1px solid var(--ios-separator);border-radius:0;
+  background:color-mix(in srgb,var(--ios-group) 92%,transparent);
+  backdrop-filter:blur(18px);box-shadow:none
+}
+nav#nav button,nav#nav button.on{flex-direction:column;gap:2px;min-height:49px;background:none;color:var(--mut);border-radius:10px;padding:3px 4px;font-size:.73rem}
+nav#nav button.on{color:var(--ios-accent);font-weight:750}
+nav#nav button.on .ic{stroke-width:2.4}
+.sheet{border-radius:21px 21px 0 0}
+.toast{bottom:calc(72px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-transparency:reduce){.top,nav#nav{background:var(--ios-group);backdrop-filter:none}}
 </style>
 <script>
 {
